@@ -12,6 +12,13 @@ describe('App', () => {
     assert.deepEqual(res.body, { ok: true, msg: 'API is running' });
   });
 
+  test('GET /ready returns 503 while the DB is not connected', async () => {
+    const res = await request(app).get('/ready');
+
+    assert.equal(res.status, 503);
+    assert.deepEqual(res.body, { ok: false });
+  });
+
   test('unknown routes return a JSON 404', async () => {
     const res = await request(app).get('/calendar');
 

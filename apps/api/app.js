@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import mongoose from 'mongoose';
 import authRouter from './routes/auth.js';
 import eventsRouter from './routes/events.js';
 
@@ -22,6 +23,12 @@ app.get('/health', (req, res) => {
     ok: true,
     msg: 'API is running',
   });
+});
+
+// Readiness route: only ready when the DB connection is up
+app.get('/ready', (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ ok: ready });
 });
 
 // Unknown routes
