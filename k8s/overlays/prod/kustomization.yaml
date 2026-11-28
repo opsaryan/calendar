@@ -1,0 +1,59 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: calendar
+
+resources:
+  - ../../base
+  - namespace.yaml
+  - pdb.yaml
+  - sealed-secrets.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: prod
+    includeSelectors: false
+
+# Promoted from dev by PR (CI opens it after a release tag)
+images:
+  - name: ghcr.io/opsaryan/calendar-api
+    newTag: latest
+  - name: ghcr.io/opsaryan/calendar-web
+    newTag: latest
+
+patches:
+  # HA: at least 2 replicas, scale to 5
+  - target: { kind: HorizontalPodAutoscaler }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
+      - op: replace
+        path: /spec/maxReplicas
+        value: 5
+  - target: { kind: Deployment }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: StatefulSet, name: mongo }
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 10Gi
+  # Real domain + TLS from cert-manager (Let's Encrypt)
+  - target: { kind: Ingress, name: calendar }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          cert-manager.io/cluster-issuer: letsencrypt-prod
+          nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      - op: replace
+        path: /spec/rules/0/host
+        value: calendar.example.com
+      - op: add
+        path: /spec/tls
+        value:
+          - hosts: [calendar.example.com]
+            secretName: calendar-tls

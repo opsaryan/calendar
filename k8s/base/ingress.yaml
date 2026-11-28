@@ -1,0 +1,19 @@
+# One host: / -> web, /api -> api (so the SPA calls a relative /api, no CORS)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: calendar
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: calendar.example.com # patched per overlay
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: api, port: { name: http } }
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: web, port: { name: http } }

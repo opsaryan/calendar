@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: calendar-dev
+
+resources:
+  - ../../base
+  - namespace.yaml
+  - sealed-secrets.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: dev
+    includeSelectors: false
+
+# CI updates these tags (git SHA) on every push to main
+images:
+  - name: ghcr.io/opsaryan/calendar-api
+    newTag: latest
+  - name: ghcr.io/opsaryan/calendar-web
+    newTag: latest
+
+patches:
+  - target: { kind: Ingress, name: calendar }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: calendar-dev.localtest.me
