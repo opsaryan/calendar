@@ -28,3 +28,10 @@ coverage
 # Turborepo
 .turbo
 out/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
