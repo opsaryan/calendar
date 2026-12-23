@@ -19,7 +19,7 @@
     "express": "^4.22.3",
     "express-validator": "^7.3.2",
     "jsonwebtoken": "9.0.2",
-    "mongoose": "8.24.7"
+    "mongoose": "8.24.10"
   },
   "devDependencies": {
     "mongodb-memory-server": "10.1.4",
